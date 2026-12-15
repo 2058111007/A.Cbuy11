@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Mini POS - ລະບົບຂາຍສິນຄ້າ</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--primary:#2563eb;--green:#0f9d72;--red:#dc4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Lao",sans-serif;color:var(--ink);padding-bottom:88px}
+header{background:#101827;color:#fff;padding:22px 18px 24px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:18px;font-weight:800}.sub{font-size:12px;color:#b8c2d4;margin-top:4px}
+.pill{font-size:11px;background:#23324a;padding:7px 10px;border-radius:30px;color:#dce7fa}
+main{padding:16px;max-width:650px;margin:auto}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-5px}
+.stat,.panel,.bill{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 3px 12px #15213a08}
+.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:7px}.stat .money{color:var(--green)}
+.section-title{font-weight:800;font-size:16px;margin:22px 2px 11px;display:flex;justify-content:space-between;align-items:center}
+.panel{margin-bottom:13px}.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input{width:100%;border:1px solid var(--line);background:#f9fafc;border-radius:11px;padding:12px;font:inherit;font-size:14px;outline:none;color:var(--ink)}
+input:focus{border-color:var(--primary);background:#fff}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}
+button{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--primary);color:#fff;width:100%}.soft{background:#edf3ff;color:var(--primary)}.danger{background:#fff0f0;color:var(--red);padding:8px 10px;font-size:12px}
+.items{display:flex;flex-direction:column;gap:8px}.item{display:flex;justify-content:space-between;align-items:center;background:#f8f9fc;border-radius:12px;padding:10px 11px;font-size:13px}
+.item b{display:block}.item small{color:var(--muted)}.item button{padding:5px 8px;background:#fff0f0;color:var(--red);font-size:12px}
+.total{display:flex;justify-content:space-between;align-items:center;padding:13px 0 3px;font-weight:800}.total strong{font-size:21px;color:var(--green)}
+.bill{margin-bottom:10px;padding:14px}.bill-head{display:flex;justify-content:space-between;gap:8px}.bill-no{font-weight:800}.bill-date{font-size:11px;color:var(--muted)}.bill-customer{font-size:14px;font-weight:700;margin:8px 0 3px}.bill-desc{font-size:12px;color:var(--muted);line-height:1.6}.bill-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.bill-bottom strong{color:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:none;color:var(--muted);font-size:11px;padding:6px 15px}nav button.active{color:var(--primary)}nav span{display:block;font-size:19px;margin-bottom:2px}
+.page{display:none}.page.active{display:block}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.search{margin-bottom:10px}
+@media print{body{background:#fff;padding:0}header,nav,.stats,#entryPage,#reportPage,.section-title .hide-print,.bill-actions{display:none!important}main{padding:0}.page{display:none!important}#historyPage{display:block!important}.bill{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">MINI POS <span style="color:#76a7ff">●</span></div><div class="sub">ລະບົບບັນທຶກບິນຂາຍສິນຄ້າ</div></div><div class="pill">ຮ້ານຂອງຂ້ອຍ</div></div></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>ບິນທັງໝົດ</small><strong id="billCount">0</strong></div>
+ <div class="stat"><small>ຍອດຂາຍລວມ</small><strong class="money" id="salesTotal">0 ₭</strong></div>
+</section>
+<section id="entryPage" class="page active">
+ <div class="section-title">ສ້າງບິນໃໝ່ <span class="pill" style="background:#eaf1ff;color:#2563eb">NEW SALE</span></div>
+ <div class="panel">
+  <div class="field"><label>ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ)</label><input id="customer" placeholder="ຕົວຢ່າງ: ນາງ ມະນີ"></div>
+  <div class="section-title" style="margin:5px 0 12px;font-size:14px">ລາຍການສິນຄ້າ</div>
+  <div class="field"><label>ຊື່ສິນຄ້າ</label><input id="product" placeholder="ຕົວຢ່າງ: ເສື້ອຍືດ"></div>
+  <div class="row">
+   <div class="field"><label>ຈຳນວນ</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+   <div class="field"><label>ລາຄາ/ໜ່ວຍ (ກີບ)</label><input id="price" type="number" min="0" step="1000" placeholder="50000"></div>
+  </div>
+  <button class="soft" style="width:100%;margin-bottom:12px" onclick="addItem()">＋ ເພີ່ມລາຍການ</button>
+  <div id="cart" class="items"><div class="empty">ຍັງບໍ່ມີສິນຄ້າໃນບິນ</div></div>
+  <div class="total"><span>ຍອດລວມ</span><strong id="draftTotal">0 ₭</strong></div>
+  <button class="primary" onclick="saveBill()">ບັນທຶກບິນ ✓</button>
+  <div class="note">ບິນຈະຖືກຈັດເລກລຳດັບອັດຕະໂນມັດ ແລະ ເກັບໄວ້ໃນໂທລະສັບນີ້.</div>
+ </div>
+</section>
+<section id="historyPage" class="page">
+ <div class="section-title">ປະຫວັດບິນ <span class="pill" style="background:#eaf1ff;color:#2563eb">ຕາມລຳດັບ</span></div>
+ <input class="search" id="search" placeholder="🔎 ຄົ້ນຫາເລກບິນ ຫຼື ຊື່ລູກຄ້າ" oninput="renderHistory()">
+ <div id="history"></div>
+</section>
+<section id="reportPage" class="page">
+ <div class="section-title">ສະຫຼຸບຍອດຂາຍ</div>
+ <div class="panel"><div class="field"><label>ຈຳນວນບິນ</label><div style="font-size:25px;font-weight:800" id="reportCount">0</div></div><div class="field"><label>ຍອດຂາຍລວມທັງໝົດ</label><div style="font-size:25px;font-weight:800;color:var(--green)" id="reportTotal">0 ₭</div></div><button class="soft" style="width:100%" onclick="exportCSV()">ດາວໂຫຼດລາຍງານ CSV</button><div class="note">ໄຟລ໌ CSV ເປີດໄດ້ດ້ວຍ Excel ຫຼື Numbers.</div></div>
+ <div class="panel"><b>ໝາຍເຫດ</b><p class="note">ຂໍ້ມູນຖືກເກັບໃນ browser ຂອງ iPhone. ຢ່າລຶບຂໍ້ມູນ website ຫຼື browser ຖ້າຍັງບໍ່ໄດ້ສຳຮອງຂໍ້ມູນ.</p></div>
+</section>
+</main>
+<nav><button class="active" data-page="entryPage" onclick="showPage(this)"><span>＋</span>ສ້າງບິນ</button><button data-page="historyPage" onclick="showPage(this)"><span>▤</span>ປະຫວັດ</button><button data-page="reportPage" onclick="showPage(this)"><span>▥</span>ລາຍງານ</button></nav>
+<script>
+const KEY='mini_pos_bills_v1';let bills=JSON.parse(localStorage.getItem(KEY)||'[]');let draft=[];
+const fmt=n=>Number(n||0).toLocaleString('en-US')+' ₭';
+function persist(){localStorage.setItem(KEY,JSON.stringify(bills));renderStats();renderHistory();renderReport()}
+function renderStats(){document.getElementById('billCount').textContent=bills.length;document.getElementById('salesTotal').textContent=fmt(bills.reduce((s,b)=>s+b.total,0))}
+function renderDraft(){let c=document.getElementById('cart');c.innerHTML='';if(!draft.length)c.innerHTML='<div class="empty">ຍັງບໍ່ມີສິນຄ້າໃນບິນ</div>';draft.forEach((x,i)=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<div><b>${esc(x.name)} × ${x.qty}</b><small>${fmt(x.price)} / ໜ່ວຍ</small></div><div style="display:flex;align-items:center;gap:8px"><b>${fmt(x.qty*x.price)}</b><button onclick="removeItem(${i})">×</button></div>`;c.appendChild(d)});document.getElementById('draftTotal').textContent=fmt(draft.reduce((s,x)=>s+x.qty*x.price,0))}
+function addItem(){let name=document.getElementById('product').value.trim(),qty=Number(document.getElementById('qty').value),price=Number(document.getElementById('price').value);if(!name||!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||document.getElementById('price').value===''){alert('ກະລຸນາປ້ອນຊື່ສິນຄ້າ, ຈຳນວນ ແລະ ລາຄາໃຫ້ຄົບ');return}draft.push({name,qty,price});document.getElementById('product').value='';document.getElementById('qty').value=1;document.getElementById('price').value='';renderDraft()}
+function removeItem(i){draft.splice(i,1);renderDraft()}
+function saveBill(){if(!draft.length){alert('ກະລຸນາເພີ່ມສິນຄ້າກ່ອນ');return}let now=new Date(),total=draft.reduce((s,x)=>s+x.qty*x.price,0),number=String(bills.length+1).padStart(4,'0');bills.unshift({number,customer:document.getElementById('customer').value.trim()||'ລູກຄ້າທົ່ວໄປ',items:draft,total,date:now.toLocaleString('lo-LA')});draft=[];document.getElementById('customer').value='';renderDraft();persist();alert('ບັນທຶກບິນ #'+number+' ສຳເລັດ!');showPage(document.querySelector('[data-page="historyPage"]'))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){let q=(document.getElementById('search')?.value||'').toLowerCase(),el=document.getElementById('history');el.innerHTML='';let list=bills.filter(b=>(b.number+' '+b.customer).toLowerCase().includes(q));if(!list.length){el.innerHTML='<div class="empty">ບໍ່ພົບບິນ ຫຼື ຍັງບໍ່ມີບິນ</div>';return}list.forEach(b=>{let d=document.createElement('div');d.className='bill';let details=b.items.map(x=>`${esc(x.name)} × ${x.qty} (${fmt(x.qty*x.price)})`).join('<br>');d.innerHTML=`<div class="bill-head"><div class="bill-no">ບິນ #${b.number}</div><div class="bill-date">${esc(b.date)}</div></div><div class="bill-customer">${esc(b.customer)}</div><div class="bill-desc">${details}</div><div class="bill-bottom"><strong>${fmt(b.total)}</strong><div class="bill-actions"><button class="soft" onclick="printBill('${b.number}')">ພິມ / PDF</button> <button class="danger" onclick="deleteBill('${b.number}')">ລຶບ</button></div></div>`;el.appendChild(d)})}
+function deleteBill(n){if(!confirm('ຢືນຢັນລຶບບິນ #'+n+' ?'))return;bills=bills.filter(b=>b.number!==n);persist()}
+function printBill(n){let b=bills.find(x=>x.number===n);if(!b)return;let w=window.open('','_blank');if(!w){alert('ກະລຸນາອະນຸຍາດ pop-up ຫຼື ລອງໃໝ່');return}w.document.write(`<html lang="lo"><meta charset="utf-8"><title>Bill ${n}</title><body style="font-family:Arial,sans-serif;max-width:420px;margin:30px auto;padding:10px"><h2 style="text-align:center">ໃບຮັບເງິນ</h2><p>ເລກບິນ: #${b.number}<br>ລູກຄ້າ: ${esc(b.customer)}<br>ວັນທີ: ${esc(b.date)}</p><hr>${b.items.map(x=>`<p>${esc(x.name)} × ${x.qty}<span style="float:right">${fmt(x.qty*x.price)}</span></p>`).join('')}<hr><h3>ລວມ: ${fmt(b.total)}</h3><p style="text-align:center">ຂອບໃຈທີ່ອຸດໜູນ</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+function renderReport(){document.getElementById('reportCount').textContent=bills.length;document.getElementById('reportTotal').textContent=fmt(bills.reduce((s,b)=>s+b.total,0))}
+function exportCSV(){let rows=[['Bill','Date','Customer','Items','Total'],...bills.map(b=>[b.number,b.date,b.customer,b.items.map(x=>`${x.name} x${x.qty}`).join('; '),b.total])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='sales-report.csv';a.click();URL.revokeObjectURL(a.href)}
+function showPage(btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(btn.dataset.page).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(btn.dataset.page==='historyPage')renderHistory();if(btn.dataset.page==='reportPage')renderReport()}
+renderDraft();persist();
+</script>
+</body></html>
